@@ -1,0 +1,32 @@
+# Environment variables - never commit this
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Database & vector store
+memory/long_term.db
+memory/vector_store/
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Java build
+java-gateway/target/
+
+# Docker
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

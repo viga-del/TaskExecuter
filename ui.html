@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multi-Agent Task Executor</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:#0f0f1a;color:#e0e0e0;min-height:100vh;padding:24px 16px}
+    h1{text-align:center;font-size:1.8rem;color:#7c6af7;margin-bottom:4px}
+    .subtitle{text-align:center;color:#666;font-size:.85rem;margin-bottom:24px}
+
+    /* Tabs */
+    .tabs{display:flex;gap:8px;max-width:860px;margin:0 auto 24px;border-bottom:1px solid #2a2a3e;padding-bottom:0}
+    .tab{padding:10px 22px;cursor:pointer;color:#888;font-size:.9rem;border-bottom:2px solid transparent;transition:all .2s}
+    .tab.active{color:#7c6af7;border-bottom-color:#7c6af7}
+    .tab-content{display:none}.tab-content.active{display:block}
+
+    /* Input */
+    .input-row{display:flex;gap:10px;max-width:860px;margin:0 auto 16px}
+    input[type=text]{flex:1;padding:13px 16px;border-radius:10px;border:1px solid #333;background:#1a1a2e;color:#fff;font-size:.95rem;outline:none;transition:border .2s}
+    input[type=text]:focus{border-color:#7c6af7}
+    button{padding:13px 24px;background:#7c6af7;color:#fff;border:none;border-radius:10px;font-size:.95rem;cursor:pointer;transition:background .2s;white-space:nowrap}
+    button:hover{background:#6a58e0}
+    button:disabled{background:#333;cursor:not-allowed}
+    .btn-outline{background:transparent;border:1px solid #7c6af7;color:#7c6af7}
+    .btn-outline:hover{background:#7c6af722}
+
+    /* Chips */
+    .chips{display:flex;flex-wrap:wrap;gap:8px;max-width:860px;margin:0 auto 24px;justify-content:center}
+    .chip{background:#1a1a2e;border:1px solid #2a2a3e;border-radius:20px;padding:5px 14px;font-size:.78rem;cursor:pointer;color:#999;transition:all .2s}
+    .chip:hover{border-color:#7c6af7;color:#fff}
+
+    /* Card */
+    .card{background:#1a1a2e;border:1px solid #2a2a3e;border-radius:14px;padding:20px;max-width:860px;margin:0 auto 16px}
+    .card-title{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:#7c6af7;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+
+    /* Stream log */
+    .stream-log{background:#12121f;border-radius:10px;padding:14px;font-size:.82rem;font-family:monospace;max-height:220px;overflow-y:auto;line-height:1.7}
+    .log-status{color:#7c6af7}
+    .log-plan{color:#f0c040}
+    .log-exec{color:#aaa}
+    .log-done{color:#4caf82}
+    .log-fail{color:#f47c7c}
+    .log-memory{color:#64b5f6}
+
+    /* Subtasks */
+    .subtask{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #2a2a3e}
+    .subtask:last-child{border-bottom:none}
+    .badge{font-size:.68rem;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:600;margin-top:2px}
+    .badge.completed{background:#1a3a2a;color:#4caf82}
+    .badge.failed{background:#3a1a1a;color:#f47c7c}
+    .badge.pending,.badge.in_progress{background:#2a2a1a;color:#f0c040}
+    .subtask-body{flex:1}
+    .subtask-desc{font-size:.88rem;color:#ccc;margin-bottom:6px}
+    .subtask-result{font-size:.82rem;color:#aaa;background:#12121f;border-radius:8px;padding:10px 14px;white-space:pre-wrap;line-height:1.5;max-height:150px;overflow-y:auto}
+
+    /* Validation */
+    .val-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .score-wrap{flex:1;min-width:140px}
+    .score-label{font-size:.78rem;color:#888;margin-bottom:4px}
+    .score-bar{height:8px;background:#2a2a3e;border-radius:4px;overflow:hidden}
+    .score-fill{height:100%;border-radius:4px;transition:width 1s ease}
+    .score-fill.pass{background:#4caf82}.score-fill.fail{background:#f47c7c}
+    .passed-badge{font-size:1rem;font-weight:700;padding:6px 16px;border-radius:20px}
+    .passed-badge.pass{background:#1a3a2a;color:#4caf82}
+    .passed-badge.fail{background:#3a1a1a;color:#f47c7c}
+    .feedback{font-size:.85rem;color:#aaa;margin-top:12px;line-height:1.6}
+
+    /* Memory dashboard */
+    .mem-search-row{display:flex;gap:8px;margin-bottom:16px}
+    .mem-card{background:#12121f;border-radius:10px;padding:14px;margin-bottom:10px;border-left:3px solid #7c6af7}
+    .mem-goal{font-size:.9rem;color:#ddd;margin-bottom:6px}
+    .mem-meta{font-size:.75rem;color:#666;display:flex;gap:16px;flex-wrap:wrap}
+    .mem-score{color:#4caf82;font-weight:600}
+    .mem-similarity{color:#64b5f6;font-weight:600}
+    .stats-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+    .stat-box{background:#12121f;border-radius:10px;padding:14px 20px;flex:1;min-width:120px;text-align:center}
+    .stat-num{font-size:1.6rem;font-weight:700;color:#7c6af7}
+    .stat-label{font-size:.75rem;color:#666;margin-top:4px}
+
+    /* Error */
+    .error-box{background:#3a1a1a;border:1px solid #f47c7c44;border-radius:10px;padding:14px;color:#f47c7c;font-size:.88rem}
+
+    #runResult{display:none}
+    #streamCard{display:none}
+  </style>
+</head>
+<body>
+
+<h1>🤖 Multi-Agent Task Executor</h1>
+<p class="subtitle">Planner → Executor → Validator · Groq LLM · Vector Memory</p>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('run')">▶ Run Task</div>
+  <div class="tab" onclick="switchTab('memory')">🧠 Memory Dashboard</div>
+</div>
+
+<!-- RUN TAB -->
+<div id="tab-run" class="tab-content active">
+  <div class="input-row">
+    <input id="goalInput" type="text" placeholder="Enter your goal..."/>
+    <button id="runBtn" onclick="runTask()">Run ▶</button>
+  </div>
+
+  <div class="chips">
+    <span class="chip" onclick="setGoal('Calculate compound interest on $1000 at 5% for 10 years')">💰 Compound Interest</span>
+    <span class="chip" onclick="setGoal('Explain what is machine learning in simple terms')">🧠 Machine Learning</span>
+    <span class="chip" onclick="setGoal('Search latest trends in artificial intelligence')">🔍 AI Trends</span>
+    <span class="chip" onclick="setGoal('Calculate the monthly EMI for a $10000 loan at 8% for 3 years')">🏦 Loan EMI</span>
+    <span class="chip" onclick="setGoal('What is the area of a circle with radius 7')">📐 Math</span>
+  </div>
+
+  <!-- Stream log -->
+  <div class="card" id="streamCard">
+    <div class="card-title">⚡ Live Agent Stream</div>
+    <div class="stream-log" id="streamLog"></div>
+  </div>
+
+  <!-- Results -->
+  <div id="runResult">
+    <div class="card">
+      <div class="card-title">📋 Subtask Results</div>
+      <div id="subtaskList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">✅ Validation</div>
+      <div class="val-row">
+        <div id="passedBadge" class="passed-badge"></div>
+        <div class="score-wrap">
+          <div class="score-label">Score: <span id="scoreText"></span></div>
+          <div class="score-bar"><div id="scoreFill" class="score-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="feedback" id="feedbackText"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY TAB -->
+<div id="tab-memory" class="tab-content">
+  <!-- Stats -->
+  <div class="card">
+    <div class="card-title">📊 Memory Stats <button class="btn-outline" style="font-size:.75rem;padding:4px 12px" onclick="loadStats()">Refresh</button></div>
+    <div class="stats-row" id="statsRow">
+      <div class="stat-box"><div class="stat-num" id="statTotal">—</div><div class="stat-label">Total Tasks</div></div>
+      <div class="stat-box"><div class="stat-num" id="statVector">—</div><div class="stat-label">Vector Entries</div></div>
+      <div class="stat-box"><div class="stat-num" id="statAvg">—</div><div class="stat-label">Avg Score</div></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="card">
+    <div class="card-title">🔍 Search Memory</div>
+    <div class="mem-search-row">
+      <input id="memQuery" type="text" placeholder="Search past tasks... e.g. compound interest"/>
+      <button onclick="searchMemory('keyword')">Keyword</button>
+      <button onclick="searchMemory('semantic')" style="background:#1a3a5a;border:1px solid #64b5f6;color:#64b5f6">Semantic 🧠</button>
+    </div>
+    <div id="memResults"></div>
+  </div>
+
+  <!-- All history -->
+  <div class="card">
+    <div class="card-title">📜 Recent Tasks <button class="btn-outline" style="font-size:.75rem;padding:4px 12px" onclick="loadAllMemory()">Load</button></div>
+    <div id="memAll"></div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://127.0.0.1:8000';
+
+  // ── Tabs ──────────────────────────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['run','memory'][i] === name));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById(`tab-${name}`).classList.add('active');
+    if (name === 'memory') { loadStats(); loadAllMemory(); }
+  }
+
+  function setGoal(t) { document.getElementById('goalInput').value = t; }
+
+  // ── Run Task (Streaming) ──────────────────────────────
+  async function runTask() {
+    const goal = document.getElementById('goalInput').value.trim();
+    if (!goal) return;
+
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true;
+    document.getElementById('runResult').style.display = 'none';
+    document.getElementById('streamCard').style.display = 'block';
+    document.getElementById('subtaskList').innerHTML = '';
+
+    const log = document.getElementById('streamLog');
+    log.innerHTML = '';
+
+    const addLog = (cls, msg) => {
+      log.innerHTML += `<div class="log-${cls}">${msg}</div>`;
+      log.scrollTop = log.scrollHeight;
+    };
+
+    let completed = false;
+
+    try {
+      const res = await fetch(`${API}/stream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ goal }),
+      });
+
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop();
+
+        for (const part of parts) {
+          const eventMatch = part.match(/^event: (\w+)/m);
+          const dataMatch  = part.match(/^data: (.+)/ms);
+          if (!eventMatch || !dataMatch) continue;
+
+          const event = eventMatch[1];
+          const data  = JSON.parse(dataMatch[1]);
+
+          if (event === 'memory')       addLog('memory',  `💾 ${data.message}`);
+          if (event === 'status')       addLog('status',  data.message);
+          if (event === 'plan')         addLog('plan',    `📋 Plan: ${data.subtasks.length} subtasks — ${data.subtasks.map(s => s.description.slice(0,40)).join(' → ')}`);
+          if (event === 'executing')    addLog('exec',    `⚙️  Executing [${data.id}]: ${data.description.slice(0,60)}...`);
+          if (event === 'subtask_done') addLog(data.status === 'completed' ? 'done' : 'fail', `${data.status === 'completed' ? '✅' : '❌'} [${data.id}] ${data.description.slice(0,50)}`);
+          if (event === 'validation')   addLog(data.passed ? 'done' : 'fail', `🔍 Validation: ${data.passed ? 'PASSED' : 'FAILED'} (score: ${Math.round(data.score*100)}%)`);
+          if (event === 'done')         { completed = true; renderResult(data); addLog('done', '🎯 Task complete! See results below ↓'); }
+        }
+      }
+    } catch (err) {
+      if (!completed && !err.message.includes('network')) {
+        addLog('fail', `❌ ${err.message} — Make sure server is running: python cli.py serve`);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function renderResult(data) {
+    const list = document.getElementById('subtaskList');
+    list.innerHTML = (data.subtasks || []).map(t => `
+      <div class="subtask">
+        <span class="badge ${t.status}">${t.status}</span>
+        <div class="subtask-body">
+          <div class="subtask-desc">${t.description}</div>
+          ${t.result ? `<div class="subtask-result">${t.result}</div>` : ''}
+          ${t.error  ? `<div class="subtask-result" style="color:#f47c7c">${t.error}</div>` : ''}
+        </div>
+      </div>`).join('');
+
+    const v = data.validation;
+    if (v) {
+      const pct = Math.round(v.score * 100);
+      document.getElementById('passedBadge').textContent = v.passed ? '✅ Passed' : '❌ Failed';
+      document.getElementById('passedBadge').className = `passed-badge ${v.passed ? 'pass' : 'fail'}`;
+      document.getElementById('scoreText').textContent = `${pct}%`;
+      const fill = document.getElementById('scoreFill');
+      fill.className = `score-fill ${v.passed ? 'pass' : 'fail'}`;
+      setTimeout(() => fill.style.width = `${pct}%`, 100);
+      document.getElementById('feedbackText').textContent = v.feedback;
+    }
+    document.getElementById('runResult').style.display = 'block';
+  }
+
+  // ── Memory Dashboard ──────────────────────────────────
+  async function loadStats() {
+    try {
+      const s = await fetch(`${API}/memory/stats`).then(r => r.json());
+      document.getElementById('statTotal').textContent  = s.total_tasks;
+      document.getElementById('statVector').textContent = s.vector_count;
+      document.getElementById('statAvg').textContent    = `${Math.round(s.avg_score * 100)}%`;
+    } catch { document.getElementById('statTotal').textContent = 'offline'; }
+  }
+
+  async function searchMemory(type) {
+    const query = document.getElementById('memQuery').value.trim();
+    if (!query) return;
+    const url = type === 'semantic' ? `${API}/memory/semantic?query=${encodeURIComponent(query)}` : `${API}/memory?query=${encodeURIComponent(query)}`;
+    const records = await fetch(url).then(r => r.json());
+    document.getElementById('memResults').innerHTML = records.length
+      ? records.map(r => memCard(r, type === 'semantic')).join('')
+      : '<div style="color:#666;font-size:.85rem">No results found.</div>';
+  }
+
+  async function loadAllMemory() {
+    const records = await fetch(`${API}/memory?limit=20`).then(r => r.json()).catch(() => []);
+    document.getElementById('memAll').innerHTML = records.length
+      ? records.map(r => memCard(r, false)).join('')
+      : '<div style="color:#666;font-size:.85rem">No tasks yet. Run some tasks first!</div>';
+  }
+
+  function memCard(r, showSimilarity) {
+    return `
+      <div class="mem-card">
+        <div class="mem-goal">${r.goal}</div>
+        <div class="mem-meta">
+          <span class="mem-score">Score: ${Math.round(r.score * 100)}%</span>
+          ${showSimilarity && r.similarity !== undefined ? `<span class="mem-similarity">Similarity: ${Math.round(r.similarity * 100)}%</span>` : ''}
+          <span>${r.created_at ? r.created_at.slice(0, 19).replace('T', ' ') : ''}</span>
+        </div>
+      </div>`;
+  }
+
+  // Enter key
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('goalInput').addEventListener('keydown', e => { if (e.key === 'Enter') runTask(); });
+    document.getElementById('memQuery').addEventListener('keydown',  e => { if (e.key === 'Enter') searchMemory('keyword'); });
+  });
+</script>
+</body>
+</html>
