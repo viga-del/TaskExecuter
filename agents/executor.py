@@ -51,6 +51,64 @@ def _run_tool(subtask: SubTask, context: dict):
         method, url = (parts[0], parts[1]) if len(parts) >= 2 else ("GET", parts[0])
         return run_tool("api", url=url, method=method)
 
+    if subtask.tool == "system":
+        raw = chat_json([
+            {"role": "system", "content": """You are a system action extractor. Given a task description, return JSON with:
+{"action": "<action_name>", "params": {<key>: <value>}}
+
+RULES:
+- Use play_on_spotify when user says "play <song> on spotify" or "play <song> in spotify" or "play <song> spotify"
+- Use next_track for: "next song", "change song", "skip", "skip track", "next track", "change the song in spotify"
+- Use prev_track for: "previous song", "back", "prev track"
+- Use pause_media for: "pause", "resume", "pause music"
+- Use play_song ONLY when a specific song name is given with NO mention of Spotify
+- NEVER use play_song when the user mentions Spotify
+
+Supported actions:
+- play_on_spotify: {"query": "song name"}
+- play_song: {"query": "song name"}
+- play_video: {"query": "video name"}
+- pause_media: {}
+- next_track: {}
+- prev_track: {}
+- volume_up: {"steps": 5}
+- volume_down: {"steps": 5}
+- mute: {}
+- set_volume: {"level": 50}
+- open_app: {"app": "app name"}
+- open_website: {"url": "https://..."}
+- open_file: {"path": "C:/..."}
+- open_folder: {"path": "C:/..."}
+- screenshot: {}
+- system_info: {}
+- battery_status: {}
+- copy_to_clipboard: {"text": "..."}
+- get_clipboard: {}
+- create_file: {"path": "~/Desktop/file.txt", "content": "..."}
+- read_file: {"path": "~/..."}
+- delete_file: {"path": "~/..."}
+- notify: {"title": "...", "message": "..."}
+- shutdown: {"delay": 0}
+- restart: {"delay": 0}
+- sleep: {}
+- lock: {}
+- cancel_shutdown: {}
+- set_brightness: {"level": 50}
+- wifi_status: {}
+- ip_address: {}
+- list_processes: {}
+- kill_process: {"name": "process.exe"}
+- get_time: {}
+- type_text: {"text": "..."}
+- run_command: {"command": "..."}"""},
+            {"role": "user", "content": f"Task: {subtask.description}"},
+        ])
+        action = raw.get("action", "")
+        params = raw.get("params", {})
+        if not action:
+            raise ValueError("Could not determine system action")
+        return run_tool("system", action=action, params=params)
+
     return None
 
 

@@ -1,11 +1,13 @@
 from tools.search import search
 from tools.calculator import calculate
 from tools.api_tool import call_api
+from tools.system_tool import run_system_action
 
 TOOL_REGISTRY: dict = {
     "search": search,
     "calculator": calculate,
     "api": call_api,
+    "system": run_system_action,
 }
 
 

@@ -1,24 +1,22 @@
 # Multi-Agent AI Task Executor
 
-A smart AI system that works like a team of agents to complete any task you give it.
-You type a goal, and the agents plan it, execute it, and check if the result is good.
+Type anything you want — the AI will plan it, do it, and check if it worked.
+It can answer questions, do math, search the web, and also control your laptop.
 
 ---
 
 ## How It Works
 
-Think of it like a team of 3 workers:
-
 ```
 You type a goal
       ↓
-  🧠 Planner       → breaks your goal into small steps
+  🧠 Planner    → splits your goal into small steps
       ↓
-  ⚙️  Executor      → does each step (uses search, calculator, or AI)
+  ⚙️  Executor   → does each step using the right tool
       ↓
-  ✅ Validator      → checks if the answer is good (score out of 100%)
+  ✅ Validator   → checks if the result is good (scores 0–100%)
       ↓
-  If not good enough → goes back and tries again
+  If not good → tries again automatically
       ↓
   Final Answer
 ```
@@ -27,52 +25,87 @@ You type a goal
 
 ## The 3 Agents
 
-| Agent | What it does |
-|-------|-------------|
-| 🧠 Planner | Takes your goal and breaks it into small tasks |
-| ⚙️ Executor | Does each small task one by one |
-| ✅ Validator | Checks the final answer and gives it a score |
+| Agent | Job |
+|-------|-----|
+| 🧠 Planner | Reads your goal and makes a step-by-step plan |
+| ⚙️ Executor | Runs each step using tools (search, calculator, system, etc.) |
+| ✅ Validator | Scores the final answer and decides if it's good enough |
 
 ---
 
-## Built-in Tools
+## What It Can Do
 
-The Executor can use these tools to get things done:
+### 💬 Answer & Search
+- Answer any question using AI
+- Search the web (DuckDuckGo)
+- Do math calculations
+- Call any website or API
 
-| Tool | What it does |
-|------|-------------|
-| 🔍 Search | Searches the web using DuckDuckGo |
-| 🧮 Calculator | Solves math problems safely |
-| 🌐 API | Calls any website or online service |
+### 🎵 Music & Media
+- `play kanave kanave song` — opens YouTube and plays it
+- `pause music`, `next track`, `previous track`
+- `volume up`, `volume down`, `mute`
+- `set volume to 50`
+
+### 💻 Open Apps
+- `open notepad`, `open calculator`, `open chrome`
+- `open spotify`, `open vlc`, `open file explorer`
+- `open settings`, `open control panel`
+
+### 🌐 Open Websites
+- `open youtube.com`
+- `open google.com`
+- `search for python tutorials`
+
+### 📁 Files & Folders
+- `create a file on desktop called notes.txt`
+- `open folder C:/Users`
+- `read file ~/Desktop/notes.txt`
+- `delete file ~/Desktop/old.txt`
+
+### 🖥️ System Info
+- `show system info` — CPU, RAM, disk
+- `what is my battery status`
+- `what is my IP address`
+- `wifi status`
+- `what time is it`
+
+### 📸 Screenshot
+- `take a screenshot` — saves to your Desktop
+
+### 🔆 Display & Power
+- `set brightness to 70`
+- `lock the screen`
+- `sleep`
+- `shutdown` or `restart`
+- `cancel shutdown`
+
+### 📋 Clipboard
+- `copy hello world to clipboard`
+- `get clipboard content`
+
+### 🔔 Notifications
+- `send notification saying task is done`
+
+### ⚙️ Processes
+- `show running processes`
+- `kill process chrome.exe`
 
 ---
 
-## Memory System
+## Memory
 
-The system remembers things so it gets smarter over time:
+The system remembers past tasks so it gets smarter over time:
 
-- **Short-term memory** — remembers what happened during the current task
-- **Long-term memory** — saves all past tasks to a database (SQLite)
-- **Vector memory** — finds similar past tasks even if you use different words (ChromaDB)
-
----
-
-## Tech Stack
-
-| Part | Technology |
-|------|-----------|
-| AI Brain | Groq LLM (free & fast) or OpenAI |
-| Backend | Python + FastAPI |
-| Gateway | Java Spring Boot |
-| Database | SQLite + ChromaDB |
-| Web UI | HTML + CSS + JavaScript |
-| Container | Docker |
+- **Short-term** — remembers what happened in the current task
+- **Long-term** — saves all past tasks to a local database
+- **Smart search** — finds similar past tasks even if you use different words
 
 ---
 
 ## Setup (First Time Only)
 
-**Step 1 — Install Python packages**
+**Step 1 — Install packages**
 ```bash
 pip install -r requirements.txt
 ```
@@ -81,7 +114,7 @@ pip install -r requirements.txt
 ```bash
 copy .env.example .env
 ```
-Then open `.env` and paste your Groq API key (free at https://console.groq.com)
+Open `.env` and paste your free Groq API key from https://console.groq.com
 ```
 GROQ_API_KEY=your_key_here
 LLM_PROVIDER=groq
@@ -97,64 +130,51 @@ LLM_MODEL=llama-3.3-70b-versatile
 python cli.py serve
 ```
 
-**Open the web UI** — just double-click `ui.html` in your browser
+**Open the web UI** — double-click `ui.html` in your browser
+
+That's it! Type your goal and hit Run.
 
 ---
 
 ## Other Ways to Use It
 
-**Run from terminal**
+**From the terminal**
 ```bash
+python cli.py run "play kanave kanave song"
+python cli.py run "take a screenshot"
+python cli.py run "open notepad"
+python cli.py run "what is my battery status"
 python cli.py run "Calculate compound interest on $1000 at 5% for 10 years"
-python cli.py run "Explain what is machine learning in simple terms"
-python cli.py run "Search latest trends in artificial intelligence"
 ```
 
-**Browse past tasks**
+**See past tasks**
 ```bash
 python cli.py memory
 python cli.py memory --query "compound interest"
 ```
 
-**Use the REST API**
-```bash
-# Run a task
-curl -X POST http://localhost:8000/run \
-  -H "Content-Type: application/json" \
-  -d '{"goal": "Calculate compound interest for $1000 at 5% for 10 years"}'
-
-# See past tasks
-curl http://localhost:8000/memory
-
-# Check if server is running
-curl http://localhost:8000/health
-```
-
-**Run with Docker (everything in one command)**
+**With Docker**
 ```bash
 docker-compose up --build
 ```
 
 ---
 
-## Web UI Features
-
-- ▶ **Run Tab** — type your goal and watch agents work in real time
-- 🧠 **Memory Tab** — see all past tasks, search by keyword or meaning
-- ⚡ **Live Stream** — watch each agent step happen as it runs
-- 📊 **Stats** — total tasks, average score, vector memory count
-
----
-
-## Example Tasks to Try
+## Things to Try
 
 ```
+play kanave kanave song
+open notepad
+take a screenshot
+what is my battery status
+volume up
+lock the screen
+open youtube.com
+show system info
+what time is it
 Calculate compound interest on $1000 at 5% for 10 years
 What is 15% tip on an $85 restaurant bill
-Explain what is machine learning in simple terms
 Search latest trends in artificial intelligence
-Calculate monthly EMI for a $10000 loan at 8% for 3 years
-What is the area of a circle with radius 7
 ```
 
 ---
@@ -164,11 +184,11 @@ What is the area of a circle with radius 7
 ```
 TaskExecuter/
 ├── agents/          → Planner, Executor, Validator
-├── tools/           → Search, Calculator, API
+├── tools/           → Search, Calculator, API, System
 ├── memory/          → Short-term, Long-term, Vector
 ├── core/            → Orchestrator, LLM client, Models
 ├── api/             → FastAPI server
-├── java-gateway/    → Spring Boot REST gateway
+├── java-gateway/    → Spring Boot gateway
 ├── cli.py           → Run from terminal
 ├── ui.html          → Web interface
 └── docker-compose.yml
