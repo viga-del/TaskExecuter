@@ -42,7 +42,7 @@ You type a goal
 - Call any website or API
 
 ### 🎵 Music & Media
-- `play kanave kanave song` — opens YouTube and plays it
+- `play the song` — opens YouTube and plays it
 - `pause music`, `next track`, `previous track`
 - `volume up`, `volume down`, `mute`
 - `set volume to 50`
@@ -140,7 +140,7 @@ That's it! Type your goal and hit Run.
 
 **From the terminal**
 ```bash
-python cli.py run "play kanave kanave song"
+python cli.py run "play the song"
 python cli.py run "take a screenshot"
 python cli.py run "open notepad"
 python cli.py run "what is my battery status"
