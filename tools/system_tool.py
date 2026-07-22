@@ -41,10 +41,10 @@ def run_system_action(action: str, params: dict) -> str:
         query = params.get("query", "")
         video_id = _yt_first_video_id(query)
         if video_id:
-            url = f"https://www.youtube.com/watch?v={video_id}&autoplay=1"
+            # Use YouTube embed with autoplay — bypasses browser autoplay block
+            url = f"https://www.youtube.com/embed/{video_id}?autoplay=1"
             webbrowser.open(url)
             return f"Playing on YouTube: {query}"
-        # fallback to search page
         search_query = urllib.parse.quote(query)
         webbrowser.open(f"https://www.youtube.com/results?search_query={search_query}")
         return f"Opened YouTube search for: {query}"

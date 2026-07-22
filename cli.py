@@ -1,3 +1,4 @@
+import os
 import typer
 from rich.console import Console
 from rich.table import Table
@@ -59,7 +60,18 @@ def serve(
 ):
     """Start the Python agent engine (internal, called by Java gateway)."""
     import uvicorn
-    console.print(Panel(f"[bold green]Agent engine running at http://{host}:{port}[/]\n[yellow]Java gateway should be started separately on port 8080[/]"))
+    import threading
+    import webbrowser
+    import time
+
+    ui_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "ui.html"))
+
+    def open_browser():
+        time.sleep(1.5)  # wait for server to start
+        webbrowser.open(f"file:///{ui_path}")
+
+    threading.Thread(target=open_browser, daemon=True).start()
+    console.print(Panel(f"[bold green]Agent engine running at http://{host}:{port}[/]\n[yellow]Opening UI...[/]"))
     uvicorn.run("api.server:app", host=host, port=port, reload=True)
 
 
